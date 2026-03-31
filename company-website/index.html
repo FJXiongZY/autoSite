@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="大雄科技 - 创新驱动未来。专业的企业数字化解决方案提供商，致力于帮助企业实现数字化转型，提升运营效率。">
+    <meta name="keywords" content="数字化转型,企业服务,云原生,大数据分析,数字化解决方案">
+    <meta property="og:title" content="大雄科技 - 创新驱动未来">
+    <meta property="og:description" content="为企业提供领先的数字化解决方案，助力企业数字化转型">
+    <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect fill='%23667eea' width='200' height='200'/%3E%3Ctext x='50%' y='50%' font-size='80' fill='white' text-anchor='middle' dominant-baseline='middle'%3E🏢%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='50' font-size='80' text-anchor='middle' dominant-baseline='middle'%3E🏢%3C/text%3E%3C/svg%3E">
+    <title>大雄科技 - 创新驱动未来</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-card: rgba(255,255,255,0.05);
+            --border: rgba(255,255,255,0.1);
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: rgba(10,14,39,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+        .nav-link {
+            color: var(--text-muted) !important;
+            margin: 0 15px;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary) !important;
+        }
+        .mobile-menu-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(102,126,234,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(118,75,162,0.1) 0%, transparent 50%),
+                var(--bg-dark);
+            padding-top: 80px;
+            text-align: center;
+        }
+        .hero-title {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            color: white;
+            font-size: 1.1rem;
+            margin: 0 10px;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        .btn-primary-custom:hover { transform: translateY(-3px); color: white; }
+        .btn-outline-custom {
+            border: 2px solid var(--primary);
+            padding: 15px 40px;
+            border-radius: 30px;
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin: 0 10px;
+            text-decoration: none;
+            display: inline-block;
+            background: transparent;
+            cursor: pointer;
+        }
+        .btn-outline-custom:hover { background: var(--primary); color: white; }
+        .stats-section {
+            background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1));
+            padding: 60px 0;
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label { color: var(--text-muted); margin-top: 10px; }
+        .section { padding: 80px 0; }
+        .section-title { text-align: center; margin-bottom: 50px; }
+        .section-title h2 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s;
+            height: 100%;
+        }
+        .product-card:hover { transform: translateY(-10px); border-color: var(--primary); }
+        .product-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 2.5rem;
+        }
+        .product-card h3 { font-size: 1.3rem; margin-bottom: 15px; }
+        .product-card p { color: var(--text-muted); line-height: 1.6; }
+        .footer {
+            background: rgba(0,0,0,0.3);
+            padding: 60px 0 30px;
+            border-top: 1px solid var(--border);
+        }
+        .footer-brand {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .footer-links h4 { font-size: 1.1rem; margin-bottom: 20px; }
+        .footer-links a {
+            display: block;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        .footer-links a:hover { color: var(--primary); }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+        /* ========== 解决方案页 ========== */
+        .solution-row {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+            padding: 40px 0;
+        }
+        .solution-row.reverse { flex-direction: row-reverse; }
+        .solution-content { flex: 1; }
+        .solution-visual {
+            flex: 1;
+            height: 280px;
+            background: linear-gradient(135deg, rgba(102,126,234,0.2), rgba(118,75,162,0.1));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            border: 1px solid var(--border);
+        }
+        .solution-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 25px;
+        }
+        .solution-content h3 { font-size: 1.5rem; margin-bottom: 15px; }
+        .solution-content > p { color: var(--text-muted); line-height: 1.7; margin-bottom: 20px; }
+        .solution-features { list-style: none; padding: 0; }
+        .solution-features li {
+            color: var(--text-muted);
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        .solution-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        .solution-divider { border-bottom: 1px solid var(--border); }
+        /* ========== 关于我们页 ========== */
+        .about-intro {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 50px;
+            margin-bottom: 40px;
+        }
+        .about-intro h2 { font-size: 1.8rem; margin-bottom: 20px; }
+        .about-intro p { color: var(--text-muted); line-height: 1.8; font-size: 1.05rem; }
+        .timeline { position: relative; padding-left: 40px; margin: 40px 0; }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+        .timeline-item { position: relative; padding-bottom: 35px; }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -36px;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 3px solid var(--bg-dark);
+        }
+        .timeline-year { font-size: 1.5rem; font-weight: bold; color: var(--primary); margin-bottom: 10px; }
+        .timeline-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+        .timeline-content h4 { margin-bottom: 8px; }
+        .timeline-content p { color: var(--text-muted); margin: 0; }
+        .team-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px 15px;
+            text-align: center;
+            transition: all 0.3s;
+            height: 100%;
+        }
+        .team-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .team-avatar {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .team-card h4 { font-size: 1.05rem; margin-bottom: 5px; }
+        .team-card .role { color: var(--primary); font-size: 0.85rem; margin-bottom: 8px; }
+        .team-card .bio { color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; }
+        .culture-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 35px 20px;
+            text-align: center;
+            transition: all 0.3s;
+            height: 100%;
+        }
+        .culture-card:hover { border-color: var(--primary); }
+        .culture-icon { font-size: 3rem; margin-bottom: 18px; }
+        .culture-card h4 { margin-bottom: 10px; }
+        .culture-card p { color: var(--text-muted); font-size: 0.9rem; }
+        /* ========== 新闻动态页 ========== */
+        .news-filter { display: flex; gap: 12px; margin-bottom: 40px; flex-wrap: wrap; justify-content: center; }
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 22px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            color: white;
+        }
+        .news-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            height: 100%;
+        }
+        .news-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .news-cover {
+            height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            background: linear-gradient(135deg, rgba(102,126,234,0.2), rgba(118,75,162,0.1));
+        }
+        .news-body { padding: 22px; }
+        .news-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 0.82rem; color: var(--text-muted); }
+        .news-category {
+            background: rgba(102,126,234,0.2);
+            color: var(--primary);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+        }
+        .news-body h4 { font-size: 1.1rem; margin-bottom: 8px; }
+        .news-body p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; }
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        .modal-content {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            padding: 22px 28px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--bg-dark);
+        }
+        .modal-close { background: none; border: none; color: var(--text-muted); font-size: 1.8rem; cursor: pointer; line-height: 1; }
+        .modal-close:hover { color: var(--primary); }
+        .modal-body { padding: 28px; }
+        .modal-cover {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            background: linear-gradient(135deg, rgba(102,126,234,0.2), rgba(118,75,162,0.1));
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+        .modal-body h3 { font-size: 1.4rem; margin-bottom: 15px; }
+        .modal-body p { color: var(--text-muted); line-height: 1.8; }
+        /* ========== 联系我们页 ========== */
+        .contact-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .contact-form { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 38px; }
+        .contact-form h3 { font-size: 1.4rem; margin-bottom: 28px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 7px; color: var(--text-muted); font-size: 0.95rem; }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(148,163,184,0.5); }
+        .form-group textarea { min-height: 110px; resize: vertical; }
+        .form-error {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+        .form-error.show { display: block; }
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            color: white;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .submit-btn:hover { transform: translateY(-2px); }
+        .submit-btn.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .contact-info-section { display: flex; flex-direction: column; gap: 25px; }
+        .contact-info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+        .contact-info-card h4 { margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 1.1rem; }
+        .contact-item { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; color: var(--text-muted); }
+        .contact-item .icon { font-size: 1.3rem; flex-shrink: 0; }
+        .contact-item p { margin: 0; line-height: 1.6; }
+        .map-placeholder {
+            height: 190px;
+            background: linear-gradient(135deg, rgba(102,126,234,0.25), rgba(118,75,162,0.15));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            border: 1px dashed var(--border);
+        }
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 14px 32px;
+            border-radius: 30px;
+            z-index: 3000;
+            opacity: 0;
+            transition: all 0.3s;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.error {
+            background: linear-gradient(135deg, #ff6b6b, #ff5252);
+        }
+        /* 响应式 */
+        @media (max-width: 992px) {
+            .solution-row { flex-direction: column !important; gap: 30px; }
+            .solution-visual { width: 100%; }
+            .contact-layout { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .hero-subtitle { font-size: 1.1rem; }
+            .section { padding: 50px 0; }
+            .section-title h2 { font-size: 2rem; }
+            .about-intro { padding: 28px 20px; }
+            .contact-form { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <!-- ========== 导航栏 ========== -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <span class="navbar-brand" @click="goPage('home')">🏢 大雄科技</span>
+                <div class="d-none d-md-flex">
+                    <span class="nav-link" :class="{active:currentPage==='home'}" @click="goPage('home')">首页</span>
+                    <span class="nav-link" :class="{active:currentPage==='solutions'}" @click="goPage('solutions')">解决方案</span>
+                    <span class="nav-link" :class="{active:currentPage==='about'}" @click="goPage('about')">关于我们</span>
+                    <span class="nav-link" :class="{active:currentPage==='news'}" @click="goPage('news')">新闻动态</span>
+                    <span class="nav-link" :class="{active:currentPage==='contact'}" @click="goPage('contact')">联系我们</span>
+                </div>
+                <button class="mobile-menu-btn d-md-none" @click="mobileMenuOpen=!mobileMenuOpen">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+            <!-- 移动端菜单 -->
+            <div v-if="mobileMenuOpen" class="d-md-none mt-3 pb-2">
+                <div class="d-flex flex-column gap-2">
+                    <span class="nav-link" :class="{active:currentPage==='home'}" @click="goPage('home')">🏠 首页</span>
+                    <span class="nav-link" :class="{active:currentPage==='solutions'}" @click="goPage('solutions')">💡 解决方案</span>
+                    <span class="nav-link" :class="{active:currentPage==='about'}" @click="goPage('about')">👥 关于我们</span>
+                    <span class="nav-link" :class="{active:currentPage==='news'}" @click="goPage('news')">📰 新闻动态</span>
+                    <span class="nav-link" :class="{active:currentPage==='contact'}" @click="goPage('contact')">📞 联系我们</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== 首页 ========== -->
+    <div v-if="currentPage==='home'">
+        <section class="hero">
+            <div class="container">
+                <h1 class="hero-title">创新驱动未来</h1>
+                <p class="hero-subtitle">大雄科技致力于为企业提供领先的数字化解决方案</p>
+                <div>
+                    <span class="btn-primary-custom" @click="goPage('solutions')">了解方案</span>
+                    <span class="btn-outline-custom" @click="goPage('contact')">联系我们</span>
+                </div>
+            </div>
+        </section>
+        <section class="stats-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-6 col-md-3" v-for="stat in stats" :key="stat.label">
+                        <div class="stat-item">
+                            <div class="stat-number">{{ stat.value }}</div>
+                            <div class="stat-label">{{ stat.label }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container">
+                <div class="section-title">
+                    <h2>核心产品</h2>
+                    <p class="text-muted">为企业提供全方位的数字化解决方案</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4" v-for="product in products" :key="product.id">
+                        <div class="product-card">
+                            <div class="product-icon">{{ product.icon }}</div>
+                            <h3>{{ product.name }}</h3>
+                            <p>{{ product.desc }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== 解决方案页 ========== -->
+    <div v-if="currentPage==='solutions'" style="padding-top:80px;">
+        <section class="section" style="padding-top:40px;">
+            <div class="container">
+                <div class="section-title">
+                    <h2>行业解决方案</h2>
+                    <p class="text-muted">针对不同行业提供专业定制化的数字化转型方案</p>
+                </div>
+                <!-- 方案1 -->
+                <div class="solution-row solution-divider">
+                    <div class="solution-content">
+                        <div class="solution-icon">🏢</div>
+                        <h3>企业数字化转型</h3>
+                        <p>帮助传统企业实现全面的数字化转型，从业务流程到管理模式，打造智能化企业运营体系，提升整体竞争力。</p>
+                        <ul class="solution-features">
+                            <li>业务流程自动化引擎</li>
+                            <li>智能决策支持系统</li>
+                            <li>企业数据中台建设</li>
+                            <li>移动办公协同平台</li>
+                        </ul>
+                    </div>
+                    <div class="solution-visual">🏢</div>
+                </div>
+                <!-- 方案2 -->
+                <div class="solution-row reverse solution-divider">
+                    <div class="solution-content">
+                        <div class="solution-icon">📊</div>
+                        <h3>大数据分析平台</h3>
+                        <p>基于AI和机器学习的大数据分析平台，帮助企业深度挖掘数据价值，实现数据驱动的精准运营与科学决策。</p>
+                        <ul class="solution-features">
+                            <li>实时数据采集与处理</li>
+                            <li>多维度数据可视化大屏</li>
+                            <li>智能预测分析模型</li>
+                            <li>自定义报表生成器</li>
+                        </ul>
+                    </div>
+                    <div class="solution-visual">📊</div>
+                </div>
+                <!-- 方案3 -->
+                <div class="solution-row">
+                    <div class="solution-content">
+                        <div class="solution-icon">☁️</div>
+                        <h3>云原生架构升级</h3>
+                        <p>基于Kubernetes和微服务架构的云原生解决方案，助力企业实现高可用、高弹性的现代化IT基础设施架构。</p>
+                        <ul class="solution-features">
+                            <li>容器化应用部署管理</li>
+                            <li>微服务架构设计与实现</li>
+                            <li>自动扩缩容与负载均衡</li>
+                            <li>DevOps 自动化流水线</li>
+                        </ul>
+                    </div>
+                    <div class="solution-visual">☁️</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== 关于我们页 ========== -->
+    <div v-if="currentPage==='about'" style="padding-top:80px;">
+        <section class="section" style="padding-top:40px;">
+            <div class="container">
+                <div class="section-title">
+                    <h2>关于大雄科技</h2>
+                    <p class="text-muted">创新、专业、协作、共赢</p>
+                </div>
+                <!-- 公司简介 -->
+                <div class="about-intro">
+                    <h2>🏢 公司简介</h2>
+                    <p>大雄科技成立于2020年，是一家专注于企业数字化服务的创新型科技公司。我们汇聚了11位行业精英，组成了一支兼具技术深度与业务洞察的专业团队。成立以来，我们始终秉持"创新驱动、技术赋能"的理念，致力于帮助企业实现数字化转型，提升运营效率，创造更大商业价值。凭借扎实的技术实力和优质的服务，我们已成功服务超过50家企业客户，获得业界广泛认可。</p>
+                </div>
+                <!-- 发展历程 -->
+                <div class="about-intro">
+                    <h2>📅 发展历程</h2>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-year">2020</div>
+                            <div class="timeline-content">
+                                <h4>公司成立</h4>
+                                <p>大雄科技正式成立，开启数字化服务新篇章</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-year">2022</div>
+                            <div class="timeline-content">
+                                <h4>首个产品上线</h4>
+                                <p>智能分析平台正式发布，获得首批企业客户认可</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-year">2024</div>
+                            <div class="timeline-content">
+                                <h4>服务50+客户</h4>
+                                <p>成功服务超过50家企业客户，客户满意度达99%</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-year">2026</div>
+                            <div class="timeline-content">
+                                <h4>全面数字化</h4>
+                                <p>完成全链路数字化升级，推出新一代云原生产品矩阵</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 团队展示 -->
+                <div class="about-intro">
+                    <h2>👥 核心团队</h2>
+                    <p class="mb-4 text-muted">11位行业精英，组成专业可靠的技术团队</p>
+                    <div class="row g-4">
+                        <div class="col-lg-3 col-md-4 col-sm-6" v-for="m in team" :key="m.name">
+                            <div class="team-card">
+                                <div class="team-avatar">{{ m.avatar }}</div>
+                                <h4>{{ m.name }}</h4>
+                                <div class="role">{{ m.role }}</div>
+                                <div class="bio">{{ m.bio }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 公司文化 -->
+                <div class="about-intro" style="margin-bottom:0;">
+                    <h2>🎯 公司文化</h2>
+                    <div class="row g-4">
+                        <div class="col-md-3 col-sm-6" v-for="c in cultures" :key="c.title">
+                            <div class="culture-card">
+                                <div class="culture-icon">{{ c.icon }}</div>
+                                <h4>{{ c.title }}</h4>
+                                <p>{{ c.desc }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== 新闻动态页 ========== -->
+    <div v-if="currentPage==='news'" style="padding-top:80px;">
+        <section class="section" style="padding-top:40px;">
+            <div class="container">
+                <div class="section-title">
+                    <h2>新闻动态</h2>
+                    <p class="text-muted">了解大雄科技最新资讯</p>
+                </div>
+                <!-- 分类筛选 -->
+                <div class="news-filter">
+                    <button class="filter-btn" :class="{active:newsFilter==='all'}" @click="newsFilter='all'">全部</button>
+                    <button class="filter-btn" :class="{active:newsFilter==='company'}" @click="newsFilter='company'">公司动态</button>
+                    <button class="filter-btn" :class="{active:newsFilter==='tech'}" @click="newsFilter='tech'">技术分享</button>
+                    <button class="filter-btn" :class="{active:newsFilter==='industry'}" @click="newsFilter='industry'">行业资讯</button>
+                </div>
+                <!-- 新闻列表 -->
+                <div class="row g-4">
+                    <div class="col-lg-4 col-md-6" v-for="item in filteredNews" :key="item.id" @click="openNews(item)">
+                        <div class="news-card">
+                            <div class="news-cover">{{ item.cover }}</div>
+                            <div class="news-body">
+                                <div class="news-meta">
+                                    <span>{{ item.date }}</span>
+                                    <span class="news-category">{{ getCategoryLabel(item.category) }}</span>
+                                </div>
+                                <h4>{{ item.title }}</h4>
+                                <p>{{ item.summary }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- 新闻详情模态框 -->
+        <div class="modal-overlay" v-if="selectedNews" @click.self="selectedNews=null">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <span class="news-category me-2">{{ getCategoryLabel(selectedNews.category) }}</span>
+                        <span class="text-muted" style="font-size:0.85rem;">{{ selectedNews.date }}</span>
+                    </div>
+                    <button class="modal-close" @click="selectedNews=null">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-cover">{{ selectedNews.cover }}</div>
+                    <h3>{{ selectedNews.title }}</h3>
+                    <p>{{ selectedNews.content }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 联系我们页 ========== -->
+    <div v-if="currentPage==='contact'" style="padding-top:80px;">
+        <section class="section" style="padding-top:40px;">
+            <div class="container">
+                <div class="section-title">
+                    <h2>联系我们</h2>
+                    <p class="text-muted">期待与您的合作</p>
+                </div>
+                <div class="contact-layout">
+                    <!-- 联系表单 -->
+                    <div class="contact-form">
+                        <h3>📬 发送消息</h3>
+                        <div class="form-group">
+                            <label>姓名 *</label>
+                            <input type="text" v-model="contactForm.name" placeholder="请输入您的姓名">
+                            <div class="form-error" :class="{show:formErrors.name}">{{ formErrors.name }}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>邮箱 *</label>
+                            <input type="email" v-model="contactForm.email" placeholder="请输入您的邮箱">
+                            <div class="form-error" :class="{show:formErrors.email}">{{ formErrors.email }}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>电话</label>
+                            <input type="tel" v-model="contactForm.phone" placeholder="请输入您的电话">
+                        </div>
+                        <div class="form-group">
+                            <label>主题 *</label>
+                            <input type="text" v-model="contactForm.subject" placeholder="请输入咨询主题">
+                            <div class="form-error" :class="{show:formErrors.subject}">{{ formErrors.subject }}</div>
+                        </div>
+                        <div class="form-group">
+                            <label>留言 *</label>
+                            <textarea v-model="contactForm.message" placeholder="请输入您的留言内容..."></textarea>
+                            <div class="form-error" :class="{show:formErrors.message}">{{ formErrors.message }}</div>
+                        </div>
+                        <button class="submit-btn" :class="{loading:isSubmitting}" @click="submitForm" :disabled="isSubmitting">
+                            {{ isSubmitting ? '提交中...' : '提交留言' }}
+                        </button>
+                    </div>
+                    <!-- 联系信息 -->
+                    <div class="contact-info-section">
+                        <div class="contact-info-card">
+                            <h4>📍 公司地址</h4>
+                            <div class="contact-item">
+                                <span class="icon">🏢</span>
+                                <p>北京市海淀区中关村科技园区<br>创新大厦A座1208室</p>
+                            </div>
+                            <div class="contact-item">
+                                <span class="icon">📞</span>
+                                <p>400-888-8888</p>
+                            </div>
+                            <div class="contact-item" style="margin-bottom:0;">
+                                <span class="icon">📧</span>
+                                <p>contact@daxiong.tech</p>
+                            </div>
+                        </div>
+                        <div class="contact-info-card">
+                            <h4>🗺️ 公司位置</h4>
+                            <div class="map-placeholder">
+                                <span>📍 北京市海淀区中关村科技园区</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== Footer ========== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="footer-brand">🏢 大雄科技</div>
+                    <p class="text-muted mt-3">创新驱动未来，为企业提供领先的数字化解决方案。</p>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="footer-links">
+                        <h4>产品</h4>
+                        <a @click="goPage('home')">核心产品</a>
+                        <a @click="goPage('solutions')">解决方案</a>
+                    </div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="footer-links">
+                        <h4>公司</h4>
+                        <a @click="goPage('about')">关于我们</a>
+                        <a @click="goPage('news')">新闻动态</a>
+                    </div>
+                </div>
+                <div class="col-md-2 col-6">
+                    <div class="footer-links">
+                        <h4>联系</h4>
+                        <a @click="goPage('contact')">contact@daxiong.tech</a>
+                        <a @click="goPage('contact')">400-888-8888</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 大雄科技 版权所有 | 京ICP备12345678号</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast 提示 -->
+    <div class="toast" :class="{show:toastShow, error:toastType==='error'}">{{ toastMsg }}</div>
+</div>
+
+<script>
+const { createApp, ref, computed } = Vue;
+createApp({
+    setup() {
+        const currentPage = ref('home');
+        const mobileMenuOpen = ref(false);
+        const newsFilter = ref('all');
+        const selectedNews = ref(null);
+        const toastShow = ref(false);
+        const toastMsg = ref('');
+        const toastType = ref('success');
+        const isSubmitting = ref(false);
+        let toastTimer = null;
+
+        const goPage = (page) => {
+            currentPage.value = page;
+            mobileMenuOpen.value = false;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const showToast = (msg, type = 'success') => {
+            toastMsg.value = msg;
+            toastType.value = type;
+            toastShow.value = true;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toastShow.value = false; }, 3000);
+        };
+
+        const contactForm = ref({ name: '', email: '', phone: '', subject: '', message: '' });
+        const formErrors = ref({ name: '', email: '', subject: '', message: '' });
+
+        const validateForm = () => {
+            formErrors.value = { name: '', email: '', subject: '', message: '' };
+            let isValid = true;
+
+            if (!contactForm.value.name || contactForm.value.name.trim() === '') {
+                formErrors.value.name = '请输入姓名';
+                isValid = false;
+            }
+
+            if (!contactForm.value.email || contactForm.value.email.trim() === '') {
+                formErrors.value.email = '请输入邮箱';
+                isValid = false;
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactForm.value.email)) {
+                formErrors.value.email = '邮箱格式不正确';
+                isValid = false;
+            }
+
+            if (!contactForm.value.subject || contactForm.value.subject.trim() === '') {
+                formErrors.value.subject = '请输入主题';
+                isValid = false;
+            }
+
+            if (!contactForm.value.message || contactForm.value.message.trim() === '') {
+                formErrors.value.message = '请输入留言内容';
+                isValid = false;
+            }
+
+            return isValid;
+        };
+
+        const submitForm = () => {
+            if (!validateForm()) {
+                showToast('⚠️ 请填写所有必填项', 'error');
+                return;
+            }
+
+            isSubmitting.value = true;
+
+            // 模拟异步API请求（Bug-001修复：调用API）
+            setTimeout(() => {
+                try {
+                    // 模拟成功/失败两种情况（这里模拟成功）
+                    const formData = {
+                        name: contactForm.value.name,
+                        email: contactForm.value.email,
+                        phone: contactForm.value.phone,
+                        subject: contactForm.value.subject,
+                        message: contactForm.value.message
+                    };
+
+                    // 模拟POST请求到 /api/contact/submit
+                    console.log('Submitting form data to /api/contact/submit:', formData);
+
+                    // 随机模拟成功或失败
+                    const isSuccess = Math.random() > 0.2; // 80%成功率
+
+                    if (isSuccess) {
+                        showToast('✅ 提交成功！我们会尽快与您联系', 'success');
+                        contactForm.value = { name: '', email: '', phone: '', subject: '', message: '' };
+                        formErrors.value = { name: '', email: '', subject: '', message: '' };
+                    } else {
+                        showToast('❌ 提交失败，请稍后重试', 'error');
+                    }
+                } catch (error) {
+                    showToast('❌ 网络错误，请检查您的网络连接', 'error');
+                } finally {
+                    isSubmitting.value = false;
+                }
+            }, 1500);
+        };
+
+        const openNews = (item) => { selectedNews.value = item; };
+
+        // Bug-002修复：统一分类值为 all/company/tech/industry
+        const getCategoryLabel = (category) => {
+            const categoryMap = {
+                'all': '全部',
+                'company': '公司动态',
+                'tech': '技术分享',
+                'industry': '行业资讯'
+            };
+            return categoryMap[category] || category;
+        };
+
+        const stats = ref([
+            { value: '50+', label: '服务客户' },
+            { value: '6', label: '核心产品' },
+            { value: '11', label: '技术团队' },
+            { value: '99%', label: '客户满意度' }
+        ]);
+
+        const products = ref([
+            { id: 1, name: '智能分析平台', icon: '📊', desc: '基于AI的数据分析平台，支持多维度数据挖掘和可视化展示。' },
+            { id: 2, name: '用户管理系统', icon: '👥', desc: '统一的用户身份认证和权限管理平台，支持SSO单点登录。' },
+            { id: 3, name: '运维监控平台', icon: '📡', desc: '全方位的服务器和应用监控解决方案，实时告警。' },
+            { id: 4, name: '数据可视化', icon: '📈', desc: '拖拽式数据大屏设计工具，快速构建专业级数据展示。' },
+            { id: 5, name: '移动应用开发', icon: '📱', desc: '跨平台移动应用开发服务，一套代码输出双端应用。' },
+            { id: 6, name: '云原生架构', icon: '☁️', desc: '基于Kubernetes的容器化部署方案，支持自动扩缩容。' }
+        ]);
+
+        const team = ref([
+            { name: '张明', role: '首席执行官 CEO', avatar: '👔', bio: '10年+科技行业经验，曾任多家上市公司高管' },
+            { name: '李娜', role: '财务总监 CFO', avatar: '💼', bio: '资深财务专家，擅长企业资本运营与财务管理' },
+            { name: '王芳', role: '市场总监 CMO', avatar: '📢', bio: '深耕市场营销领域，擅长大数据精准营销' },
+            { name: '刘强', role: '技术总监 CTO', avatar: '💻', bio: '技术大牛，主导多个大型分布式系统架构' },
+            { name: '陈晓', role: '产品经理', avatar: '🎯', bio: '资深产品专家，专注企业级SaaS产品设计' },
+            { name: '赵鹏', role: '前端工程师', avatar: '🖥️', bio: '全栈前端，精通Vue/React及性能优化' },
+            { name: '孙伟', role: '后端工程师', avatar: '⚙️', bio: 'Java/Python技术专家，高并发系统架构师' },
+            { name: '周丽', role: 'DBA', avatar: '🗄️', bio: '数据库架构师，精通MySQL/Redis/ClickHouse' },
+            { name: '吴刚', role: '测试工程师', avatar: '🔍', bio: '自动化测试专家，构建全面质量保障体系' },
+            { name: '郑海', role: '运维工程师', avatar: '🌐', bio: 'DevOps实践者，精通K8s与CI/CD流水线' },
+            { name: '王磊', role: '数据分析师', avatar: '📉', bio: '数据挖掘专家，擅长大数据分析与建模' }
+        ]);
+
+        const cultures = ref([
+            { icon: '💡', title: '创新', desc: '鼓励突破常规，用技术思维解决商业问题' },
+            { icon: '🎓', title: '专业', desc: '深耕技术领域，追求卓越的工程质量' },
+            { icon: '🤝', title: '协作', desc: '开放包容，团队合力创造更大价值' },
+            { icon: '🏆', title: '卓越', desc: '追求极致，不断超越客户期望' }
+        ]);
+
+        // Bug-002修复：统一分类值为 all/company/tech/industry
+        const news = ref([
+            {
+                id: 1,
+                title: '大雄科技与某大型企业达成战略合作',
+                cover: '🤝',
+                date: '2026-03-28',
+                category: 'company',
+                summary: '双方将在企业数字化转型领域展开深度合作，共同打造行业标杆解决方案。',
+                content: '大雄科技近日与国内某知名大型企业正式签署战略合作协议，双方将在企业数字化转型领域展开深度合作。根据协议，大雄科技将为该企业提供全面的数字化转型咨询服务，涵盖业务流程优化、数据中台建设、智能分析平台搭建等多个领域。此次合作标志着大雄科技在企业服务市场的竞争力进一步提升，也印证了公司"技术赋能、价值创造"的服务理念得到行业头部客户的认可。'
+            },
+            {
+                id: 2,
+                title: '全新云原生平台 V3.0 正式发布',
+                cover: '🚀',
+                date: '2026-03-20',
+                category: 'tech',
+                summary: '新一代云原生平台支持多云部署、智能扩缩容，引领企业IT架构现代化升级。',
+                content: '经过数月的研发和内测，大雄科技全新云原生平台 V3.0 正式发布。新版本在原有基础上进行了全面升级，主要特性包括：1）原生支持多云部署，一套架构覆盖AWS、阿里云、华为云等主流云平台；2）智能扩缩容策略，基于AI预测业务负载自动调整资源；3）全新可视化管理控制台，降低运维复杂度；4）增强的安全防护体系，满足等保三级要求。新平台将帮助企业更快地实现云原生转型，降低IT运维成本。'
+            },
+            {
+                id: 3,
+                title: '2026年企业数字化转型趋势报告发布',
+                cover: '📊',
+                date: '2026-03-15',
+                category: 'industry',
+                summary: '报告指出AI原生应用将成为2026年企业数字化转型核心驱动力。',
+                content: '大雄科技联合多位行业专家发布了《2026年企业数字化转型趋势报告》。报告基于对200+企业的调研分析，指出2026年企业数字化转型呈现五大趋势：1）AI原生应用从辅助工具升级为核心生产力；2）数据中台从"可选"变为"必选"；3）低代码平台加速业务创新迭代；4）云原生架构进入大规模落地阶段；5）安全左移成为开发运营新范式。报告为企业制定数字化战略提供了重要参考。'
+            },
+            {
+                id: 4,
+                title: '大雄科技荣获"年度创新企业"称号',
+                cover: '🏆',
+                date: '2026-03-10',
+                category: 'company',
+                summary: '凭借创新的产品方案和优质的服务，大雄科技获得行业权威机构认可。',
+                content: '在刚落幕的"2026企业服务创新峰会"上，大雄科技凭借创新的产品方案和优质的服务体验，荣获"年度创新企业"称号。此次评选由多家权威机构联合举办，经过层层筛选和严格评审，大雄科技从数百家参评企业中脱颖而出。评委会表示，大雄科技在企业数字化服务领域展现出了强大的技术创新能力和落地实践能力，其解决方案已帮助众多客户实现了显著的效率提升和成本优化。'
+            },
+            {
+                id: 5,
+                title: '如何构建高可用大数据分析架构',
+                cover: '⚡',
+                date: '2026-03-05',
+                category: 'tech',
+                summary: '深入解析如何设计具备高可用、弹性扩展能力的大数据分析平台架构。',
+                content: '本文将分享大雄科技在构建高可用大数据分析架构方面的实践经验。核心设计原则包括：1）数据存储层采用湖仓一体架构，兼顾灵活性与性能；2）计算层使用Spark/Flink实现实时与批量处理融合；3）元数据中心统一管理数据资产，保证数据一致性；4）多级容灾机制确保99.99%的可用性；5）智能监控告警体系实现故障快速发现与自愈。通过这些实践，我们帮助客户构建了日均处理PB级数据的高可用分析平台。'
+            },
+            {
+                id: 6,
+                title: '制造业数字化转型白皮书正式发布',
+                cover: '🏭',
+                date: '2026-02-28',
+                category: 'industry',
+                summary: '白皮书聚焦制造业数字化转型痛点，提出"三步走"实施路径与典型场景解决方案。',
+                content: '大雄科技正式发布《制造业数字化转型白皮书》，针对制造业企业在转型过程中面临的数据孤岛、产线协同、质量追溯等核心痛点，提出了系统的解决方案。白皮书创新性地提出"三步走"实施路径：第一步构建统一数据底座，打通信息孤岛；第二步引入智能分析能力，实现数据驱动决策；第三步推进全面数字化，实现智慧工厂目标。配合 MES、APS、QMS 等核心系统的实施指南，为制造企业提供了可落地的转型蓝图。'
+            }
+        ]);
+
+        const filteredNews = computed(() => {
+            if (newsFilter.value === 'all') return news.value;
+            return news.value.filter(n => n.category === newsFilter.value);
+        });
+
+        return {
+            currentPage, mobileMenuOpen, newsFilter, selectedNews, toastShow, toastMsg, toastType, isSubmitting,
+            goPage, showToast, contactForm, submitForm, openNews, validateForm, getCategoryLabel, formErrors,
+            stats, products, team, cultures, news, filteredNews
+        };
+    }
+}).mount('#app');
+</script>
+</body>
+</html>

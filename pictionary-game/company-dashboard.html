@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科技公司工作台</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f0f2f5; }
+        .header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px 0; }
+        .stats-card { background: white; border-radius: 15px; padding: 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .stats-number { font-size: 2.5rem; font-weight: bold; color: #667eea; }
+        .team-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .team-header { padding: 15px 20px; color: white; display: flex; align-items: center; gap: 12px; }
+        .member-item { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s; }
+        .member-item:hover { background: #f8f9fa; }
+        .member-avatar { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-right: 15px; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .status-online { background: #28a745; }
+        .status-busy { background: #ffc107; }
+        .progress-bar { height: 6px; background: #e9ecef; border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+        .bg-primary-gradient { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .bg-success-gradient { background: linear-gradient(135deg, #28a745, #20c997); }
+        .bg-warning-gradient { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content { background: white; border-radius: 20px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; transform: scale(0.9); transition: all 0.3s; }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .modal-header { padding: 20px; border-bottom: 1px solid #e9ecef; display: flex; align-items: center; gap: 15px; position: relative; }
+        .modal-avatar { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+        .skill-tag { display: inline-block; padding: 5px 12px; background: #e9ecef; border-radius: 15px; font-size: 0.85rem; margin: 3px; }
+        .task-item { padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #667eea; }
+        .time-widget { position: fixed; bottom: 20px; right: 20px; background: white; padding: 15px 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
+        .time-number { font-size: 1.8rem; font-weight: bold; color: #667eea; }
+        .close-btn { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="header">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1>🏢 科技创新有限公司</h1>
+                        <p class="mb-0 opacity-75">智能工作台 - 团队状态监控</p>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-light text-dark fs-6">🟢 在线 {{ onlineCount }} 人</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container" style="padding-top: 25px; padding-bottom: 80px;">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-number">{{ totalEmployees }}</div>
+                        <div class="text-muted">👥 总员工数</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-number">{{ onlineCount }}</div>
+                        <div class="text-muted">🟢 在线人数</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-number">{{ workingCount }}</div>
+                        <div class="text-muted">💼 工作中</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-number">{{ activeTasks }}</div>
+                        <div class="text-muted">📋 进行中</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4" v-for="emp in employees" :key="emp.id">
+                    <div class="team-card">
+                        <div class="team-header" :style="{ background: emp.teamColor }">
+                            <span style="font-size: 1.5rem;">{{ emp.teamIcon }}</span>
+                            <div>
+                                <div class="fw-bold">{{ emp.teamName }}</div>
+                                <div style="font-size: 0.8rem; opacity: 0.9;">{{ emp.teamTech }}</div>
+                            </div>
+                        </div>
+                        <div class="member-item" @click="showDetail(emp)">
+                            <div class="member-avatar" :style="{ background: emp.color }">{{ emp.emoji }}</div>
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">
+                                    {{ emp.name }}
+                                    <span :class="'badge bg-' + (emp.status === 'online' ? 'success' : 'warning') + ' ms-2'" style="font-size: 0.7rem;">
+                                        {{ emp.statusText }}
+                                    </span>
+                                </div>
+                                <div class="text-muted" style="font-size: 0.85rem;">{{ emp.title }}</div>
+                                <div class="mt-2">
+                                    <span v-for="skill in emp.tech.slice(0, 3)" :key="skill" 
+                                          style="display: inline-block; padding: 2px 8px; background: #667eea; color: white; border-radius: 10px; font-size: 0.7rem; margin: 2px;">
+                                        {{ skill }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 15px;">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted small">今日进度</span>
+                                <span class="fw-bold">{{ emp.progress }}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" :class="emp.progressClass" :style="{ width: emp.progress + '%' }"></div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="small text-muted mb-2">当前任务</div>
+                                <div v-for="task in emp.currentTasks.slice(0, 2)" :key="task.name" class="task-item">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="small fw-bold">{{ task.name }}</span>
+                                        <span :class="'badge bg-' + (task.status === 'done' ? 'success' : task.status === 'progress' ? 'primary' : 'secondary')" style="font-size: 0.65rem;">
+                                            {{ task.statusText }}
+                                        </span>
+                                    </div>
+                                    <div class="progress-bar" style="height: 4px;">
+                                        <div class="progress-fill bg-primary-gradient" :style="{ width: task.progress + '%' }"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" :class="{ active: showModal }" @click="closeModal">
+            <div class="modal-content" @click.stop>
+                <div class="modal-header">
+                    <div class="modal-avatar" :style="{ background: selected.color }">{{ selected.emoji }}</div>
+                    <div>
+                        <div class="fw-bold" style="font-size: 1.2rem;">{{ selected.name }}</div>
+                        <div class="text-muted">{{ selected.title }}</div>
+                        <span :class="'badge mt-1 bg-' + (selected.status === 'online' ? 'success' : 'warning')">
+                            {{ selected.statusText }}
+                        </span>
+                    </div>
+                    <button class="close-btn" @click="closeModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">📋 基本信息</h6>
+                        <div class="row">
+                            <div class="col-6 mb-2"><strong>工号：</strong>{{ selected.id }}</div>
+                            <div class="col-6 mb-2"><strong>部门：</strong>{{ selected.department }}</div>
+                            <div class="col-6"><strong>入职：</strong>{{ selected.joinDate }}</div>
+                            <div class="col-6"><strong>邮箱：</strong><small>{{ selected.email }}</small></div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">💻 技术栈</h6>
+                        <div>
+                            <span class="skill-tag" v-for="skill in selected.tech" :key="skill">{{ skill }}</span>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">📝 当前任务</h6>
+                        <div class="task-item" v-for="task in selected.currentTasks" :key="task.name">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="fw-bold">{{ task.name }}</span>
+                                <span :class="'badge bg-' + (task.status === 'done' ? 'success' : task.status === 'progress' ? 'primary' : 'secondary')">
+                                    {{ task.statusText }}
+                                </span>
+                            </div>
+                            <div class="text-muted mb-2" style="font-size: 0.85rem;">{{ task.desc }}</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-primary-gradient" :style="{ width: task.progress + '%' }"></div>
+                            </div>
+                            <div class="text-end mt-1"><small class="text-muted">{{ task.progress }}%</small></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-3">📊 工作统计</h6>
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="fs-4 fw-bold text-success">{{ selected.completedTasks }}</div>
+                                <div class="small text-muted">已完成</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fs-4 fw-bold text-primary">{{ selected.workingTasks }}</div>
+                                <div class="small text-muted">进行中</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fs-4 fw-bold text-warning">{{ selected.pendingTasks }}</div>
+                                <div class="small text-muted">待开始</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="time-widget">
+            <div class="time-number">{{ currentTime }}</div>
+            <div class="text-muted" style="font-size: 0.8rem;">{{ currentDate }}</div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
+        createApp({
+            setup() {
+                const showModal = ref(false);
+                const currentTime = ref('');
+                const currentDate = ref('');
+                let timer = null;
+                const selected = ref({});
+
+                const employees = ref([
+                    { id: 'E001', name: '张明', title: '首席执行官', emoji: '👔', color: '#ffd700', teamName: '管理层', teamIcon: '👑', teamColor: 'linear-gradient(135deg, #667eea, #764ba2)', teamTech: '战略决策', status: 'online', statusText: '在线', department: '管理层', joinDate: '2020-01-15', email: 'zhangming@company.com', tech: ['战略规划', '团队管理', '商业决策'], currentTasks: [{ name: 'Q2战略规划', desc: '制定公司第二季度战略目标', status: 'progress', statusText: '进行中', progress: 65 }, { name: '融资谈判', desc: 'A轮融资对接', status: 'pending', statusText: '待开始', progress: 0 }], completedTasks: 5, workingTasks: 3, pendingTasks: 2, progress: 72, progressClass: 'bg-primary-gradient' },
+                    { id: 'E002', name: '李华', title: '首席财务官', emoji: '💰', color: '#28a745', teamName: '财务部', teamIcon: '💼', teamColor: 'linear-gradient(135deg, #28a745, #20c997)', teamTech: '财务管理', status: 'online', statusText: '在线', department: '财务部', joinDate: '2020-03-20', email: 'lihua@company.com', tech: ['财务管理', '预算编制', '投资分析'], currentTasks: [{ name: '月度财务报表', desc: '完成3月份财务报表', status: 'done', statusText: '已完成', progress: 100 }, { name: '成本优化', desc: '年度成本优化方案', status: 'progress', statusText: '进行中', progress: 45 }], completedTasks: 8, workingTasks: 2, pendingTasks: 1, progress: 85, progressClass: 'bg-success-gradient' },
+                    { id: 'E003', name: '王芳', title: '首席营销官', emoji: '📢', color: '#dc3545', teamName: '市场部', teamIcon: '📣', teamColor: 'linear-gradient(135deg, #dc3545, #e83e8c)', teamTech: '市场营销', status: 'busy', statusText: '忙碌', department: '市场部', joinDate: '2020-05-10', email: 'wangfang@company.com', tech: ['品牌策划', '数字营销', '市场分析'], currentTasks: [{ name: '春季营销活动', desc: '春季品牌推广', status: 'progress', statusText: '进行中', progress: 70 }, { name: '社交媒体运营', desc: '账号日常运营', status: 'progress', statusText: '进行中', progress: 55 }], completedTasks: 12, workingTasks: 3, pendingTasks: 2, progress: 78, progressClass: 'bg-primary-gradient' },
+                    { id: 'E004', name: '陈强', title: '首席技术官', emoji: '💻', color: '#007bff', teamName: '技术部', teamIcon: '⚙️', teamColor: 'linear-gradient(135deg, #007bff, #6610f2)', teamTech: '技术管理', status: 'online', statusText: '在线', department: '技术部', joinDate: '2020-02-01', email: 'chenqiang@company.com', tech: ['系统架构', '技术选型', '代码审查'], currentTasks: [{ name: '微服务升级', desc: '系统微服务改造', status: 'progress', statusText: '进行中', progress: 40 }, { name: '技术招聘', desc: '高级工程师招聘', status: 'progress', statusText: '进行中', progress: 60 }], completedTasks: 6, workingTasks: 4, pendingTasks: 1, progress: 68, progressClass: 'bg-primary-gradient' },
+                    { id: 'E005', name: '刘伟', title: '产品经理', emoji: '📋', color: '#6f42c1', teamName: '产品部', teamIcon: '📦', teamColor: 'linear-gradient(135deg, #6f42c1, #e83e8c)', teamTech: '产品规划', status: 'online', statusText: '在线', department: '产品部', joinDate: '2020-04-15', email: 'liuwei@company.com', tech: ['需求分析', '产品设计', '项目管理'], currentTasks: [{ name: 'APP 2.0规划', desc: '新版本功能规划', status: 'progress', statusText: '进行中', progress: 50 }, { name: '用户调研', desc: '目标用户访谈', status: 'done', statusText: '已完成', progress: 100 }], completedTasks: 9, workingTasks: 2, pendingTasks: 3, progress: 75, progressClass: 'bg-primary-gradient' },
+                    { id: 'E006', name: '赵前端', title: '前端开发工程师', emoji: '🎨', color: '#17a2b8', teamName: '前端组', teamIcon: '🎨', teamColor: 'linear-gradient(135deg, #17a2b8, #20c997)', teamTech: 'Vue.js', status: 'online', statusText: '在线', department: '研发部', joinDate: '2021-03-01', email: 'zhaoqianfeng@company.com', tech: ['Vue.js', 'TypeScript', 'Vite'], currentTasks: [{ name: '首页改版', desc: '官网首页UI重构', status: 'progress', statusText: '进行中', progress: 80 }, { name: '组件封装', desc: '通用组件库建设', status: 'progress', statusText: '进行中', progress: 35 }], completedTasks: 15, workingTasks: 2, pendingTasks: 1, progress: 88, progressClass: 'bg-success-gradient' },
+                    { id: 'E007', name: '钱后端', title: '后端开发工程师', emoji: '⚙️', color: '#fd7e14', teamName: '后端组', teamIcon: '⚙️', teamColor: 'linear-gradient(135deg, #fd7e14, #ffc107)', teamTech: 'ThinkPHP', status: 'online', statusText: '在线', department: '研发部', joinDate: '2021-02-15', email: 'qianhouduan@company.com', tech: ['ThinkPHP', 'MySQL', 'Redis'], currentTasks: [{ name: 'API重构', desc: '用户模块接口优化', status: 'progress', statusText: '进行中', progress: 55 }, { name: '缓存优化', desc: 'Redis缓存策略', status: 'pending', statusText: '待开始', progress: 0 }], completedTasks: 18, workingTasks: 1, pendingTasks: 2, progress: 82, progressClass: 'bg-success-gradient' },
+                    { id: 'E008', name: '孙数据库', title: '数据库管理员', emoji: '🗄️', color: '#6c757d', teamName: 'DBA组', teamIcon: '🗄️', teamColor: 'linear-gradient(135deg, #6c757d, #495057)', teamTech: 'MySQL', status: 'online', statusText: '在线', department: '运维部', joinDate: '2021-01-10', email: 'sundata@company.com', tech: ['MySQL', 'Redis', 'MongoDB'], currentTasks: [{ name: '数据迁移', desc: '历史数据迁移方案', status: 'done', statusText: '已完成', progress: 100 }, { name: '慢查询优化', desc: '排查系统慢SQL', status: 'progress', statusText: '进行中', progress: 60 }], completedTasks: 12, workingTasks: 1, pendingTasks: 1, progress: 79, progressClass: 'bg-primary-gradient' },
+                    { id: 'E009', name: '周测试', title: '测试工程师', emoji: '🧪', color: '#e83e8c', teamName: '测试组', teamIcon: '🧪', teamColor: 'linear-gradient(135deg, #e83e8c, #d63384)', teamTech: 'QA', status: 'busy', statusText: '忙碌', department: '质量部', joinDate: '2021-05-20', email: 'zhouceshi@company.com', tech: ['功能测试', '自动化测试', 'Jmeter'], currentTasks: [{ name: '回归测试', desc: 'V1.5版本回归测试', status: 'progress', statusText: '进行中', progress: 75 }, { name: '自动化用例', desc: '编写自动化测试用例', status: 'progress', statusText: '进行中', progress: 40 }], completedTasks: 20, workingTasks: 2, pendingTasks: 0, progress: 85, progressClass: 'bg-success-gradient' },
+                    { id: 'E010', name: '吴运维', title: '运维工程师', emoji: '🚀', color: '#dc3545', teamName: '运维组', teamIcon: '🚀', teamColor: 'linear-gradient(135deg, #dc3545, #c82333)', teamTech: 'DevOps', status: 'online', statusText: '在线', department: '运维部', joinDate: '2021-04-01', email: 'wuyunwei@company.com', tech: ['Docker', 'Kubernetes', 'CI/CD'], currentTasks: [{ name: 'CI/CD优化', desc: '构建流程自动化', status: 'progress', statusText: '进行中', progress: 65 }, { name: '监控告警', desc: 'Prometheus部署', status: 'pending', statusText: '待开始', progress: 0 }], completedTasks: 14, workingTasks: 1, pendingTasks: 2, progress: 73, progressClass: 'bg-primary-gradient' },
+                    { id: 'E011', name: '郑数据', title: '数据分析师', emoji: '📊', color: '#20c997', teamName: '数据分析组', teamIcon: '📊', teamColor: 'linear-gradient(135deg, #20c997, #17a2b8)', teamTech: 'Python', status: 'online', statusText: '在线', department: '数据部', joinDate: '2021-06-15', email: 'zhengshuju@company.com', tech: ['Python', 'SQL', '数据分析'], currentTasks: [{ name: '用户分析报告', desc: 'Q1用户行为分析', status: 'done', statusText: '已完成', progress: 100 }, { name: '数据看板', desc: '业务数据可视化', status: 'progress', statusText: '进行中', progress: 50 }], completedTasks: 10, workingTasks: 1, pendingTasks: 2, progress: 77, progressClass: 'bg-primary-gradient' }
+                ]);
+
+                const onlineCount = computed(() => employees.value.filter(e => e.status === 'online').length);
+                const workingCount = computed(() => employees.value.filter(e => e.status !== 'offline').length);
+                const activeTasks = computed(() => employees.value.reduce((sum, e) => sum + e.currentTasks.filter(t => t.status === 'progress').length, 0));
+                const totalEmployees = computed(() => employees.value.length);
+
+                function showDetail(emp) { selected.value = emp; showModal.value = true; }
+                function closeModal() { showModal.value = false; }
+                function updateTime() {
+                    const now = new Date();
+                    currentTime.value = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+                    currentDate.value = now.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+                }
+
+                onMounted(() => { updateTime(); timer = setInterval(updateTime, 1000); });
+                onUnmounted(() => { if (timer) clearInterval(timer); });
+
+                return { employees, onlineCount, workingCount, activeTasks, totalEmployees, showModal, selected, currentTime, currentDate, showDetail, closeModal };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

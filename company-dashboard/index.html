@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公司运营可视化看板</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-blue: #4facfe;
+            --accent-purple: #a855f7;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-cyan: #06b6d4;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-dark);
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(79, 172, 254, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(6, 182, 212, 0.05) 0%, transparent 70%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+        ::-webkit-scrollbar-thumb { background: rgba(79,172,254,0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(79,172,254,0.5); }
+
+        /* Header */
+        .dashboard-header {
+            background: linear-gradient(135deg, rgba(10,14,39,0.95) 0%, rgba(15,23,65,0.9) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-brand { display: flex; align-items: center; gap: 12px; }
+        .header-logo {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 15px rgba(79,172,254,0.3);
+        }
+        .header-title {
+            font-size: 1.3rem; font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header-time { color: var(--text-secondary); font-size: 0.85rem; }
+        .header-status { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+        .status-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+
+        /* Container */
+        .main-container { padding: 1.5rem; max-width: 1600px; margin: 0 auto; }
+
+        /* Section */
+        .section-title {
+            font-size: 1.1rem; font-weight: 600;
+            color: var(--text-primary); margin-bottom: 1rem;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title i { color: var(--accent-blue); }
+        .section-line {
+            flex: 1; height: 1px;
+            background: linear-gradient(90deg, var(--glass-border), transparent);
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(79, 172, 254, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Stat Cards */
+        .stat-card { padding: 1.5rem; position: relative; overflow: hidden; }
+        .stat-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--card-color), transparent);
+        }
+        .stat-card-icon {
+            width: 50px; height: 50px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; margin-bottom: 1rem;
+            background: rgba(255,255,255,0.05);
+        }
+        .stat-card-label {
+            font-size: 0.75rem; color: var(--text-secondary);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem;
+        }
+        .stat-card-value {
+            font-size: 2.2rem; font-weight: 800;
+            background: linear-gradient(90deg, var(--text-primary), var(--card-color));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1; margin-bottom: 0.4rem;
+        }
+        .stat-card-trend {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 0.78rem; padding: 3px 10px; border-radius: 20px; font-weight: 500;
+        }
+        .stat-card-trend.up { color: var(--accent-green); background: rgba(16,185,129,0.15); }
+        .stat-card-trend.down { color: var(--accent-red); background: rgba(239,68,68,0.15); }
+        .stat-card-trend.neutral { color: var(--accent-yellow); background: rgba(245,158,11,0.15); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        @media (max-width: 1200px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
+
+        /* Projects */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        @media (max-width: 1200px) { .projects-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .projects-grid { grid-template-columns: 1fr; } }
+
+        .project-card { padding: 1.25rem; cursor: pointer; }
+        .project-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; }
+        .project-desc {
+            font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden; margin-bottom: 0.75rem;
+        }
+        .project-status-badge {
+            font-size: 0.68rem; padding: 2px 9px; border-radius: 20px;
+            font-weight: 600; white-space: nowrap; display: inline-block; margin-bottom: 0.75rem;
+        }
+        .status-running { background: rgba(16,185,129,0.15); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.3); }
+        .status-completed { background: rgba(6,182,212,0.15); color: var(--accent-cyan); border: 1px solid rgba(6,182,212,0.3); }
+        .status-developing { background: rgba(245,158,11,0.15); color: var(--accent-yellow); border: 1px solid rgba(245,158,11,0.3); }
+        .status-error { background: rgba(239,68,68,0.15); color: var(--accent-red); border: 1px solid rgba(239,68,68,0.3); animation: blink-border 2s infinite; }
+        @keyframes blink-border {
+            0%, 100% { border-color: rgba(239,68,68,0.3); }
+            50% { border-color: rgba(239,68,68,0.7); }
+        }
+
+        .progress-label {
+            display: flex; justify-content: space-between;
+            font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 0.35rem;
+        }
+        .progress-bar-custom { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+        .progress-bar-fill {
+            height: 100%; border-radius: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative; overflow: hidden;
+        }
+        .progress-bar-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+        .progress-error .progress-bar-fill { background: linear-gradient(90deg, var(--accent-red), #f87171); }
+        .progress-success .progress-bar-fill { background: linear-gradient(90deg, var(--accent-cyan), #22d3ee); }
+        .project-actions { display: flex; gap: 0.4rem; margin-top: 0.75rem; }
+        .btn-action {
+            flex: 1; padding: 0.4rem 0.3rem; font-size: 0.72rem;
+            border-radius: 8px; border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.03); color: var(--text-secondary);
+            transition: all 0.2s; display: flex; align-items: center;
+            justify-content: center; gap: 3px; cursor: pointer;
+        }
+        .btn-action:hover { background: rgba(79,172,254,0.15); border-color: var(--accent-blue); color: var(--accent-blue); }
+
+        /* Employees */
+        .employees-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        @media (max-width: 1400px) { .employees-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 1000px) { .employees-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .employees-grid { grid-template-columns: 1fr; } }
+
+        .employee-card { padding: 1rem; }
+        .employee-top { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; }
+        .employee-avatar {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: linear-gradient(135deg, rgba(79,172,254,0.2), rgba(168,85,247,0.2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; position: relative; flex-shrink: 0;
+        }
+        .online-indicator {
+            position: absolute; bottom: -2px; right: -2px;
+            width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg-dark);
+        }
+        .online-indicator.online { background: var(--accent-green); }
+        .online-indicator.busy { background: var(--accent-red); }
+        .online-indicator.away { background: var(--accent-yellow); }
+        .employee-info { flex: 1; min-width: 0; }
+        .employee-name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+        .employee-role { font-size: 0.72rem; color: var(--text-secondary); }
+        .employee-work {
+            font-size: 0.72rem; color: var(--text-secondary);
+            margin-bottom: 0.5rem; display: flex; align-items: center; gap: 5px;
+        }
+        .employee-work i { color: var(--accent-blue); font-size: 0.65rem; }
+        .task-label {
+            display: flex; justify-content: space-between;
+            font-size: 0.68rem; color: var(--text-secondary); margin-bottom: 0.25rem;
+        }
+        .task-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+        .task-bar-fill {
+            height: 100%; border-radius: 2px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+            transition: width 1.2s ease;
+        }
+        .tech-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 0.5rem; }
+        .tech-tag {
+            font-size: 0.62rem; padding: 2px 7px; border-radius: 4px;
+            background: rgba(79,172,254,0.1); color: var(--accent-blue);
+            border: 1px solid rgba(79,172,254,0.15);
+        }
+
+        /* Modal */
+        .modal-content {
+            background: rgba(15, 23, 65, 0.98);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px; color: var(--text-primary);
+        }
+        .modal-header { border-bottom: 1px solid var(--glass-border); padding: 1.25rem 1.5rem; }
+        .modal-title { font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .modal-body { padding: 1.5rem; }
+        .modal-footer { border-top: 1px solid var(--glass-border); padding: 1rem 1.5rem; }
+        .btn-close { filter: invert(1); opacity: 0.5; }
+        .btn-close:hover { opacity: 1; }
+        .modal-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 1rem; }
+        .modal-meta-item { padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: 10px; border: 1px solid var(--glass-border); }
+        .modal-meta-label { font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 0.2rem; }
+        .modal-meta-value { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); }
+
+        /* Footer */
+        .dashboard-footer {
+            text-align: center; padding: 1.5rem;
+            color: var(--text-secondary); font-size: 0.75rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        /* Toast */
+        .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1060; }
+        .toast-custom {
+            background: rgba(15, 23, 65, 0.95); backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="container-fluid px-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="header-brand">
+                        <div class="header-logo"><i class="bi bi-bar-chart-fill"></i></div>
+                        <div>
+                            <div class="header-title">智能运营中心</div>
+                            <div class="header-time">{{ currentTime }}</div>
+                        </div>
+                    </div>
+                    <div class="header-status d-none d-md-flex">
+                        <div class="status-dot"></div>
+                        <span>系统运行正常</span>
+                        <span class="mx-2 text-secondary">|</span>
+                        <i class="bi bi-shield-check text-success"></i>
+                        <span>实时监控中</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main -->
+        <main class="main-container">
+            <!-- Stats -->
+            <div class="section-title">
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+                核心指标概览
+                <div class="section-line"></div>
+            </div>
+            <div class="stats-grid">
+                <div class="glass-card stat-card" v-for="stat in stats" :key="stat.label" :style="{ '--card-color': stat.color }">
+                    <div class="stat-card-icon" :style="{ background: stat.iconBg }">
+                        <i :class="stat.icon"></i>
+                    </div>
+                    <div class="stat-card-label">{{ stat.label }}</div>
+                    <div class="stat-card-value">{{ animatedValues[stat.label] !== undefined ? animatedValues[stat.label] : 0 }}</div>
+                    <div class="stat-card-trend" :class="stat.trend.type">
+                        <i :class="stat.trend.icon"></i>
+                        {{ stat.trend.text }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects -->
+            <div class="section-title">
+                <i class="bi bi-kanban-fill"></i>
+                项目概览
+                <div class="section-line"></div>
+            </div>
+            <div class="projects-grid">
+                <div class="glass-card project-card" v-for="project in projects" :key="project.id">
+                    <div class="project-title">{{ project.title }}</div>
+                    <span class="project-status-badge" :class="getStatusClass(project.status)">{{ project.status }}</span>
+                    <div class="project-desc">{{ project.desc }}</div>
+                    <div class="progress-label">
+                        <span>项目进度</span>
+                        <span>{{ project.progress }}%</span>
+                    </div>
+                    <div class="progress-bar-custom">
+                        <div class="progress-bar-fill"
+                             :class="{ 'progress-error': project.status === '异常', 'progress-success': project.status === '已完成' }"
+                             :style="{ width: project.progress + '%' }">
+                        </div>
+                    </div>
+                    <div class="project-actions">
+                        <button class="btn-action" @click="showToast('演示: ' + project.title)">
+                            <i class="bi bi-play-circle"></i> 演示
+                        </button>
+                        <button class="btn-action" @click="showToast('报告: ' + project.title)">
+                            <i class="bi bi-file-earmark-bar-graph"></i> 报告
+                        </button>
+                        <button class="btn-action" @click="openModal(project)">
+                            <i class="bi bi-info-circle"></i> 详情
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employees -->
+            <div class="section-title">
+                <i class="bi bi-people-fill"></i>
+                团队工作状态
+                <div class="section-line"></div>
+            </div>
+            <div class="employees-grid">
+                <div class="glass-card employee-card" v-for="emp in employees" :key="emp.id">
+                    <div class="employee-top">
+                        <div class="employee-avatar">
+                            {{ emp.avatar }}
+                            <div class="online-indicator" :class="emp.online"></div>
+                        </div>
+                        <div class="employee-info">
+                            <div class="employee-name">{{ emp.role }}</div>
+                        </div>
+                    </div>
+                    <div class="employee-work">
+                        <i class="bi bi-briefcase"></i>
+                        <span class="text-truncate">{{ emp.work }}</span>
+                    </div>
+                    <div class="task-label">
+                        <span>今日任务</span>
+                        <span>{{ emp.taskProgress }}%</span>
+                    </div>
+                    <div class="task-bar">
+                        <div class="task-bar-fill" :style="{ width: emp.taskProgress + '%' }"></div>
+                    </div>
+                    <div class="tech-tags">
+                        <span class="tech-tag" v-for="tech in emp.tech" :key="tech">{{ tech }}</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <div>
+                &copy; 2026 大雄智能运营平台 &middot; 实时数据 &middot; 技术驱动 &middot;
+                <span style="color:var(--accent-blue)">Vue3 + Bootstrap5</span>
+            </div>
+        </footer>
+
+        <!-- Modal -->
+        <div class="modal fade" id="projectModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" v-if="selectedProject">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="bi bi-kanban" style="color:var(--accent-blue)"></i>
+                            {{ selectedProject.title }}
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="project-status-badge" :class="getStatusClass(selectedProject.status)">{{ selectedProject.status }}</span>
+                            <div class="progress-label mb-0 flex-fill">
+                                <span>完成度</span>
+                                <strong>{{ selectedProject.progress }}%</strong>
+                            </div>
+                        </div>
+                        <div class="progress-bar-custom mb-3" style="height:10px">
+                            <div class="progress-bar-fill"
+                                 :class="{ 'progress-error': selectedProject.status === '异常', 'progress-success': selectedProject.status === '已完成' }"
+                                 :style="{ width: selectedProject.progress + '%' }">
+                            </div>
+                        </div>
+                        <p style="color:var(--text-secondary); font-size:0.88rem; line-height:1.6; margin-bottom:0">{{ selectedProject.fullDesc }}</p>
+                        <div class="modal-meta">
+                            <div class="modal-meta-item">
+                                <div class="modal-meta-label">项目经理</div>
+                                <div class="modal-meta-value">{{ selectedProject.manager }}</div>
+                            </div>
+                            <div class="modal-meta-item">
+                                <div class="modal-meta-label">技术栈</div>
+                                <div class="modal-meta-value">{{ selectedProject.techStack }}</div>
+                            </div>
+                            <div class="modal-meta-item">
+                                <div class="modal-meta-label">开始时间</div>
+                                <div class="modal-meta-value">{{ selectedProject.startDate }}</div>
+                            </div>
+                            <div class="modal-meta-item">
+                                <div class="modal-meta-label">预计交付</div>
+                                <div class="modal-meta-value">{{ selectedProject.deadline }}</div>
+                            </div>
+                            <div class="modal-meta-item">
+                                <div class="modal-meta-label">团队规模</div>
+                                <div class="modal-meta-value">{{ selectedProject.teamSize }} 人</div>
+                            </div>
+                            <div class="modal-meta-item">
+                                <div class="modal-meta-label">优先级</div>
+                                <div class="modal-meta-value" :style="{ color: selectedProject.priority === '高' ? 'var(--accent-red)' : 'var(--accent-yellow)' }">
+                                    {{ selectedProject.priority }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">关闭</button>
+                        <button type="button" class="btn btn-primary btn-sm"
+                                style="background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));border:none"
+                                @click="showToast('已跳转到: ' + selectedProject.title)">
+                            <i class="bi bi-arrow-right-circle me-1"></i> 查看完整报告
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast-container">
+            <div class="toast toast-custom" id="actionToast" role="alert">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <i class="bi bi-check-circle-fill" style="color:var(--accent-green)"></i>
+                    <span id="toastMessage"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const { createApp, ref, reactive, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const currentTime = ref('');
+                const animatedValues = reactive({});
+                const selectedProject = ref(null);
+                let modalInstance = null;
+
+                // ---- Data ----
+                const stats = [
+                    { label: '运营项目总数', value: 6, color: '#4facfe', icon: 'bi bi-kanban', iconBg: 'rgba(79,172,254,0.15)', trend: { type: 'up', icon: 'bi bi-arrow-up', text: '+2 本月新增' } },
+                    { label: '公司总人数', value: 11, color: '#a855f7', icon: 'bi bi-people', iconBg: 'rgba(168,85,247,0.15)', trend: { type: 'up', icon: 'bi bi-arrow-up', text: '+1 招聘中' } },
+                    { label: '公司月收入', value: 128, color: '#10b981', icon: 'bi bi-currency-yen', iconBg: 'rgba(16,185,129,0.15)', trend: { type: 'up', icon: 'bi bi-arrow-up', text: '+12.5%' } },
+                    { label: '项目成功率', value: 83, color: '#06b6d4', icon: 'bi bi-graph-up-arrow', iconBg: 'rgba(6,182,212,0.15)', trend: { type: 'up', icon: 'bi bi-arrow-up', text: '+5.2%' } },
+                    { label: '异常项目数', value: 1, color: '#ef4444', icon: 'bi bi-exclamation-triangle', iconBg: 'rgba(239,68,68,0.15)', trend: { type: 'neutral', icon: 'bi bi-dash', text: '需关注' } },
+                ];
+
+                const projects = [
+                    {
+                        id: 1, title: '你画我猜 Web 游戏',
+                        desc: '基于 Canvas 开发的实时多人在线你画我猜游戏，支持房间匹配、积分系统和排行榜功能',
+                        fullDesc: '该项目采用前后端分离架构，前端使用 Vue3 + Canvas 实现绘图功能，支持多种画笔颜色和粗细选择。后端采用 WebSocket 实时通信，支持最多8人同时在线对战。已完成核心绘图功能和房间匹配机制，当前正在开发积分系统和排行榜功能。',
+                        status: '运行中', progress: 75, manager: '产品经理', techStack: 'Vue3 + WebSocket',
+                        startDate: '2026-01-15', deadline: '2026-04-30', teamSize: 4, priority: '中'
+                    },
+                    {
+                        id: 2, title: '公司官网改版',
+                        desc: '全新设计的公司官网，包含产品展示、新闻动态、招聘信息等模块，采用响应式设计',
+                        fullDesc: '全新设计的公司官网采用深色科技感设计语言，支持中英双语切换。包含首页Banner动画、产品展示、解决方案、新闻动态、加入我们等完整模块。后台接入 CMS 内容管理系统，支持非技术人员轻松更新内容。已于本月正式上线运营。',
+                        status: '已完成', progress: 100, manager: '市场总监', techStack: 'Vue3 + Nuxt',
+                        startDate: '2025-11-01', deadline: '2026-03-01', teamSize: 5, priority: '高'
+                    },
+                    {
+                        id: 3, title: '数据分析平台',
+                        desc: '企业级数据分析和可视化平台，支持多数据源接入、自定义报表和数据大屏展示',
+                        fullDesc: '数据分析平台支持对接 MySQL、PostgreSQL、API 等多种数据源，提供可视化的数据建模和 ETL 流程设计。内置 20+ 图表组件，支持拖拽式报表设计和定时自动推送。当前正在开发实时数据流处理模块和 AI 智能分析功能。',
+                        status: '运行中', progress: 45, manager: '数据分析师', techStack: 'Vue3 + ECharts + Python',
+                        startDate: '2026-02-01', deadline: '2026-06-30', teamSize: 6, priority: '高'
+                    },
+                    {
+                        id: 4, title: '用户管理系统',
+                        desc: '统一的用户身份认证和权限管理平台，支持 SSO 单点登录和细粒度权限控制',
+                        fullDesc: '用户管理系统采用 OAuth2.0 + JWT 的认证方案，支持 LDAP 和企业微信 SSO 登录。权限模型基于 RBAC，支持组织架构管理和细粒度按钮级权限控制。提供完整的 API 接口供其他系统集成使用，已完成核心功能开发和压力测试。',
+                        status: '运行中', progress: 88, manager: '技术总监', techStack: 'ThinkPHP + Redis',
+                        startDate: '2025-12-01', deadline: '2026-04-15', teamSize: 4, priority: '高'
+                    },
+                    {
+                        id: 5, title: '移动端 APP',
+                        desc: '公司核心业务的 iOS 和 Android 双端原生应用，包含首页、订单、个人中心等模块',
+                        fullDesc: '移动端 APP 采用 uni-app 跨平台框架开发，一套代码同时输出 iOS 和 Android 安装包。首页支持个性化推荐和实时通知推送，订单模块支持查看、筛选和状态跟踪，个人中心提供账户设置和消费记录查询。已完成基础框架搭建和核心页面开发。',
+                        status: '开发中', progress: 30, manager: '产品经理', techStack: 'uni-app + Vue3',
+                        startDate: '2026-03-01', deadline: '2026-09-30', teamSize: 5, priority: '中'
+                    },
+                    {
+                        id: 6, title: '运维监控平台',
+                        desc: '服务器集群监控系统，支持实时告警、流量分析和自动化运维脚本执行',
+                        fullDesc: '运维监控平台基于 Prometheus + Grafana 构建，支持 200+ 服务器节点的实时监控和告警。内置流量分析、日志聚合和服务健康检查模块，支持钉钉、企业微信和邮件多渠道告警通知。当前正在处理数据库连接异常问题，部分指标采集存在延迟，团队正在紧急修复中。',
+                        status: '异常', progress: 60, manager: '运维工程师', techStack: 'Prometheus + Grafana',
+                        startDate: '2025-10-01', deadline: '2026-03-31', teamSize: 3, priority: '高'
+                    },
+                ];
+
+                const employees = [
+                    { id: 1, name: '', role: '首席执行官', avatar: '👔', online: 'online', work: '制定公司发展战略与年度规划', taskProgress: 85, tech: ['战略规划', '商业决策'] },
+                    { id: 2, name: '', role: '财务总监', avatar: '💰', online: 'online', work: '财务预算管理与成本控制分析', taskProgress: 70, tech: ['财务分析', '预算管理'] },
+                    { id: 3, name: '', role: '市场总监', avatar: '📣', online: 'busy', work: '品牌推广方案制定与市场活动', taskProgress: 92, tech: ['市场营销', '品牌运营'] },
+                    { id: 4, name: '', role: '技术总监', avatar: '🔧', online: 'online', work: '技术架构设计与团队技术规划', taskProgress: 65, tech: ['系统架构', '技术选型'] },
+                    { id: 5, name: '', role: '产品经理', avatar: '📋', online: 'online', work: '项目管理与需求优先级排序', taskProgress: 78, tech: ['项目规划', '需求管理'] },
+                    { id: 6, name: '', role: '前端工程师', avatar: '💻', online: 'online', work: 'Vue3 组件开发与性能优化', taskProgress: 60, tech: ['Vue.js', 'TypeScript'] },
+                    { id: 7, name: '', role: '后端工程师', avatar: '⚙️', online: 'online', work: 'ThinkPHP 接口开发与 Redis 缓存', taskProgress: 55, tech: ['ThinkPHP', 'MySQL', 'Redis'] },
+                    { id: 8, name: '', role: 'DBA', avatar: '🗄️', online: 'online', work: '数据库集群维护与 SQL 优化', taskProgress: 80, tech: ['MySQL', 'PostgreSQL', 'MongoDB'] },
+                    { id: 9, name: '', role: '测试工程师', avatar: '🧪', online: 'busy', work: '自动化测试用例编写与缺陷跟踪', taskProgress: 88, tech: ['Selenium', 'Jest', 'API测试'] },
+                    { id: 10, name: '', role: '运维工程师', avatar: '🛡️', online: 'online', work: '服务器集群部署与监控告警', taskProgress: 72, tech: ['Linux', 'Docker', 'Ansible'] },
+                    { id: 11, name: '', role: '数据分析师', avatar: '📊', online: 'online', work: '数据清洗与业务指标分析报表', taskProgress: 68, tech: ['Python', 'Pandas', 'SQL'] },
+                ];
+
+                // ---- Functions ----
+                const getStatusClass = (status) => {
+                    const map = { '运行中': 'status-running', '已完成': 'status-completed', '开发中': 'status-developing', '异常': 'status-error' };
+                    return map[status] || 'status-running';
+                };
+
+                const openModal = (project) => {
+                    selectedProject.value = project;
+                    const modalEl = document.getElementById('projectModal');
+                    if (modalEl) {
+                        if (!modalInstance) modalInstance = new bootstrap.Modal(modalEl);
+                        modalInstance.show();
+                    }
+                };
+
+                const showToast = (msg) => {
+                    const el = document.getElementById('toastMessage');
+                    if (el) el.textContent = msg;
+                    const toastEl = document.getElementById('actionToast');
+                    if (toastEl) {
+                        const toast = new bootstrap.Toast(toastEl, { delay: 2500 });
+                        toast.show();
+                    }
+                };
+
+                // ---- Time & Animation ----
+                const updateTime = () => {
+                    const now = new Date();
+                    currentTime.value = now.toLocaleString('zh-CN', {
+                        year: 'numeric', month: '2-digit', day: '2-digit',
+                        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+                    });
+                };
+
+                const animateNumbers = () => {
+                    stats.forEach(stat => {
+                        const target = stat.value;
+                        const duration = 1500;
+                        const start = performance.now();
+                        const from = 0;
+                        const easeOut = (t) => target - target * Math.pow(1 - t / duration, 3);
+                        const tick = (now) => {
+                            const elapsed = now - start;
+                            if (elapsed < duration) {
+                                animatedValues[stat.label] = stat.label === '公司月收入' ? Math.round(easeOut(elapsed)) + '万' : Math.round(easeOut(elapsed));
+                                requestAnimationFrame(tick);
+                            } else {
+                                animatedValues[stat.label] = stat.label === '公司月收入' ? target + '万' : target;
+                            }
+                        };
+                        requestAnimationFrame(tick);
+                    });
+                };
+
+                // ---- Lifecycle ----
+                onMounted(() => {
+                    updateTime();
+                    setInterval(updateTime, 1000);
+                    setTimeout(animateNumbers, 300);
+                });
+
+                return { currentTime, animatedValues, stats, projects, employees, selectedProject, getStatusClass, openModal, showToast };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

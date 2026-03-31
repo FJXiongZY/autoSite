@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大雄科技 - 项目管理流程看板</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-card: rgba(255,255,255,0.05);
+            --border: rgba(255,255,255,0.1);
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, rgba(102,126,234,0.2), rgba(118,75,162,0.2));
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .flow-bar {
+            display: flex;
+            height: 45px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--bg-card);
+            margin: 20px 0;
+        }
+        .flow-segment {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            border-right: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .flow-segment:last-child { border-right: none; }
+        .flow-segment.completed { background: var(--success); color: white; }
+        .flow-segment.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .flow-segment.pending { color: var(--text-muted); }
+        .flow-segment.error { background: var(--danger); color: white; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--border);
+        }
+        .task-item.completed { border-left-color: var(--success); }
+        .task-item.in-progress { border-left-color: var(--warning); }
+        .task-item.error { border-left-color: var(--danger); }
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        .status-online { background: rgba(16,185,129,0.2); color: var(--success); }
+        .status-developing { background: rgba(245,158,11,0.2); color: var(--warning); }
+        .status-testing { background: rgba(6,182,212,0.2); color: var(--info); }
+        .status-error { background: rgba(239,68,68,0.2); color: var(--danger); }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 90%; max-width: 700px; max-height: 85vh;
+            overflow-y: auto; transform: scale(0.9); transition: all 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .timeline { position: relative; padding-left: 25px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 6px; top: 0; bottom: 0;
+            width: 2px; background: var(--border);
+        }
+        .timeline-item { position: relative; padding-bottom: 20px; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -23px; top: 3px;
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--border); border: 2px solid var(--bg-dark);
+        }
+        .timeline-item.completed::before { background: var(--success); }
+        .timeline-item.active::before { background: var(--primary); }
+        .timeline-item.error::before { background: var(--danger); }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="header">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1>🏢 大雄科技 - 项目管理流程看板</h1>
+                        <p class="mb-0 text-muted">实时追踪项目全生命周期：规划→立案→评审→开发→测试→验收→上线→运维</p>
+                    </div>
+                    <div class="badge bg-primary fs-6">进行中项目: {{ activeProjects }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container" style="padding: 30px 15px;">
+            <div v-for="project in projects" :key="project.id" class="project-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h4 class="mb-1">{{ project.name }}</h4>
+                        <small class="text-muted">📅 {{ project.startDate }} | ⏱️ {{ project.duration }} | 👥 {{ project.teamSize }}人</small>
+                    </div>
+                    <span class="status-badge" :class="'status-' + project.status">{{ project.statusText }}</span>
+                </div>
+
+                <!-- 8阶段流程 -->
+                <div class="flow-bar">
+                    <div v-for="(stage, idx) in project.stages" :key="idx"
+                         class="flow-segment"
+                         :class="{ completed: stage.status === 'completed', active: stage.status === 'active', pending: stage.status === 'pending', error: stage.status === 'error' }"
+                         @click="showDetail(project, stage)">
+                        {{ stage.name }}
+                    </div>
+                </div>
+
+                <!-- 当前任务 -->
+                <div class="mt-3">
+                    <h6 class="mb-2">📝 当前阶段任务</h6>
+                    <div v-for="task in project.currentTasks" :key="task.id" class="task-item" :class="task.status">
+                        <span class="me-2">{{ task.status === 'completed' ? '✅' : task.status === 'in-progress' ? '🔶' : '⏳' }}</span>
+                        <div class="flex-grow-1">
+                            <div>{{ task.name }}</div>
+                            <small class="text-muted">{{ task.desc }}</small>
+                        </div>
+                        <span class="badge bg-secondary">{{ task.assignee }}</span>
+                    </div>
+                </div>
+
+                <!-- 团队 -->
+                <div class="mt-3">
+                    <span v-for="member in project.team" :key="member" class="badge bg-dark me-2">{{ member }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 详情模态框 -->
+        <div class="modal-overlay" :class="{ active: showModal }" @click="closeModal">
+            <div class="modal-content" @click.stop>
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">{{ selectedStage?.fullName }}</h5>
+                        <button class="btn btn-sm btn-outline-secondary" @click="closeModal">✕</button>
+                    </div>
+                    <p class="text-muted">{{ selectedStage?.desc }}</p>
+                    
+                    <div v-if="selectedStage?.timeline" class="mt-4">
+                        <h6>📅 阶段时间线</h6>
+                        <div class="timeline mt-3">
+                            <div v-for="(item, idx) in selectedStage.timeline" :key="idx" class="timeline-item" :class="item.status">
+                                <small class="text-muted">{{ item.date }}</small>
+                                <div class="fw-bold">{{ item.title }}</div>
+                                <small>{{ item.detail }}</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="selectedStage?.docs" class="mt-4">
+                        <h6>📄 交付文档</h6>
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <span v-for="doc in selectedStage.docs" :key="doc" class="badge bg-secondary">{{ doc }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+        createApp({
+            setup() {
+                const showModal = ref(false);
+                const selectedStage = ref(null);
+
+                const projects = ref([
+                    {
+                        id: 1, name: '公司官网改版', startDate: '2025-11-01', duration: '4个月', teamSize: 5,
+                        status: 'online', statusText: '✅ 已上线运行',
+                        stages: [
+                            { name: '规划', fullName: '产品规划阶段', status: 'completed', desc: '需求调研、竞品分析、原型设计', timeline: [{date:'2025-11-01',title:'项目启动',detail:'成立项目团队',status:'completed'},{date:'2025-11-10',title:'需求确认',detail:'完成PRD文档',status:'completed'}] },
+                            { name: '立案', fullName: '项目立项阶段', status: 'completed', desc: '资源分配、团队组建、计划制定', docs: ['立项申请书','项目计划书'] },
+                            { name: '评审', fullName: '技术评审阶段', status: 'completed', desc: '前后端技术方案评审、UI设计评审', docs: ['技术方案','UI设计稿','接口文档'] },
+                            { name: '开发', fullName: '联动开发阶段', status: 'completed', desc: '前后端并行开发，每日站会同步', timeline: [{date:'2025-12-01',title:'开发启动',detail:'前后端同时开工',status:'completed'},{date:'2026-01-15',title:'联调完成',detail:'接口对接完毕',status:'completed'}] },
+                            { name: '测试', fullName: '交付测试阶段', status: 'completed', desc: '功能测试、兼容性测试、性能测试', docs: ['测试用例','Bug清单'] },
+                            { name: '验收', fullName: '测试验收阶段', status: 'completed', desc: '产品经理验收、客户确认、测试报告', docs: ['验收报告','测试报告'] },
+                            { name: '上线', fullName: '项目上线阶段', status: 'completed', desc: '生产部署、域名配置、SSL证书', timeline: [{date:'2026-03-01',title:'正式上线',detail:'官网成功发布',status:'completed'}] },
+                            { name: '运维', fullName: '运维维护阶段', status: 'active', desc: '监控运行、安全更新、用户反馈处理' }
+                        ],
+                        currentTasks: [
+                            { id: 1, name: '网站性能监控', desc: '配置Prometheus监控', status: 'in-progress', assignee: '运维工程师' },
+                            { id: 2, name: 'SEO优化', desc: '搜索引擎优化调整', status: 'completed', assignee: '前端工程师' }
+                        ],
+                        team: ['👔产品经理','🎨前端工程师','🎨UI设计师','🧪测试工程师','🚀运维工程师']
+                    },
+                    {
+                        id: 2, name: '你画我猜 Web游戏', startDate: '2026-01-15', duration: '3.5个月', teamSize: 4,
+                        status: 'developing', statusText: '🔶 开发中',
+                        stages: [
+                            { name: '规划', fullName: '产品规划阶段', status: 'completed', desc: '游戏玩法设计、技术选型', docs: ['游戏策划案','原型图'] },
+                            { name: '立案', fullName: '项目立项阶段', status: 'completed', desc: '预算确定、里程碑制定' },
+                            { name: '评审', fullName: '技术评审阶段', status: 'completed', desc: 'WebSocket方案、Canvas性能优化评审', docs: ['技术架构图','接口设计'] },
+                            { name: '开发', fullName: '联动开发阶段', status: 'active', desc: '前端Canvas绘图 + 后端WebSocket房间系统', timeline: [{date:'2026-02-01',title:'开发启动',detail:'环境搭建完成',status:'completed'},{date:'2026-02-20',title:'Canvas完成',detail:'绘图功能开发完毕',status:'completed'},{date:'2026-03-15',title:'联调中',detail:'WebSocket对接',status:'active'}], docs: ['前端开发文档','后端API文档'] },
+                            { name: '测试', fullName: '交付测试阶段', status: 'pending', desc: '功能测试、压力测试' },
+                            { name: '验收', fullName: '测试验收阶段', status: 'pending', desc: '产品验收' },
+                            { name: '上线', fullName: '项目上线阶段', status: 'pending', desc: '部署上线' },
+                            { name: '运维', fullName: '运维维护阶段', status: 'pending', desc: '运维支持' }
+                        ],
+                        currentTasks: [
+                            { id: 1, name: '房间匹配系统', desc: '多人在线房间创建', status: 'in-progress', assignee: '后端工程师' },
+                            { id: 2, name: '移动端适配', desc: '触屏绘画优化', status: 'in-progress', assignee: '前端工程师' },
+                            { id: 3, name: '词库整理', desc: '8大类游戏词汇', status: 'completed', assignee: '产品经理' }
+                        ],
+                        team: ['👔产品经理','🎨前端工程师','⚙️后端工程师','🧪测试工程师']
+                    },
+                    {
+                        id: 3, name: '用户管理系统', startDate: '2025-12-01', duration: '4.5个月', teamSize: 4,
+                        status: 'testing', statusText: '🔷 测试中',
+                        stages: [
+                            { name: '规划', fullName: '产品规划阶段', status: 'completed', desc: '用户管理、权限控制需求设计' },
+                            { name: '立案', fullName: '项目立项阶段', status: 'completed', desc: 'ThinkPHP+Redis技术栈确定' },
+                            { name: '评审', fullName: '技术评审阶段', status: 'completed', desc: 'RBAC权限模型、JWT方案评审', docs: ['数据库设计','接口规范'] },
+                            { name: '开发', fullName: '联动开发阶段', status: 'completed', desc: '用户CRUD、权限管理、SSO登录开发完成', timeline: [{date:'2025-12-15',title:'开发启动',detail:'',status:'completed'},{date:'2026-02-28',title:'开发完成',detail:'功能全部实现',status:'completed'}] },
+                            { name: '测试', fullName: '交付测试阶段', status: 'active', desc: '功能测试、安全测试、压力测试进行中', timeline: [{date:'2026-03-15',title:'测试开始',detail:'',status:'completed'},{date:'2026-03-25',title:'Bug修复',detail:'修复15个Bug',status:'completed'},{date:'2026-03-27',title:'安全测试',detail:'进行中',status:'active'}], docs: ['测试用例','功能测试报告'] },
+                            { name: '验收', fullName: '测试验收阶段', status: 'pending', desc: '待测试报告完成' },
+                            { name: '上线', fullName: '项目上线阶段', status: 'pending', desc: '待部署' },
+                            { name: '运维', fullName: '运维维护阶段', status: 'pending', desc: '待上线后' }
+                        ],
+                        currentTasks: [
+                            { id: 1, name: '安全漏洞修复', desc: '修复安全问题', status: 'in-progress', assignee: '后端工程师' },
+                            { id: 2, name: '压力测试', desc: '1000并发测试', status: 'pending', assignee: '测试工程师' },
+                            { id: 3, name: '功能测试', desc: '全部通过', status: 'completed', assignee: '测试工程师' }
+                        ],
+                        team: ['🔧技术总监','⚙️后端工程师','🎨前端工程师','🧪测试工程师']
+                    },
+                    {
+                        id: 4, name: '运维监控平台', startDate: '2025-10-01', duration: '6个月', teamSize: 3,
+                        status: 'error', statusText: '❌ 异常处理中',
+                        stages: [
+                            { name: '规划', fullName: '产品规划阶段', status: 'completed', desc: '监控指标、告警策略确定' },
+                            { name: '立案', fullName: '项目立项阶段', status: 'completed', desc: 'Prometheus+Grafana方案' },
+                            { name: '评审', fullName: '技术评审阶段', status: 'completed', desc: '监控架构评审' },
+                            { name: '开发', fullName: '联动开发阶段', status: 'completed', desc: '监控采集、告警通知完成' },
+                            { name: '测试', fullName: '交付测试阶段', status: 'completed', desc: '功能测试通过' },
+                            { name: '验收', fullName: '测试验收阶段', status: 'completed', desc: '验收通过' },
+                            { name: '上线', fullName: '项目上线阶段', status: 'error', desc: '数据库连接异常，紧急修复中', timeline: [{date:'2026-03-20',title:'上线部署',detail:'开始部署',status:'completed'},{date:'2026-03-25',title:'发现异常',detail:'数据库连接超时',status:'error'},{date:'2026-03-27',title:'紧急修复',detail:'排查中',status:'active'}] },
+                            { name: '运维', fullName: '运维维护阶段', status: 'pending', desc: '待修复后' }
+                        ],
+                        currentTasks: [
+                            { id: 1, name: '数据库连接修复', desc: '排查连接超时原因', status: 'in-progress', assignee: '运维工程师' },
+                            { id: 2, name: '连接池优化', desc: '调整连接池配置', status: 'in-progress', assignee: 'DBA' },
+                            { id: 3, name: '日志分析', desc: '分析错误日志', status: 'completed', assignee: '运维工程师' }
+                        ],
+                        team: ['🚀运维工程师','🗄️DBA','⚙️后端工程师']
+                    }
+                ]);
+
+                const activeProjects = computed(() => projects.value.filter(p => p.status !== 'online').length);
+
+                function showDetail(project, stage) {
+                    selectedStage.value = stage;
+                    showModal.value = true;
+                }
+                function closeModal() { showModal.value = false; }
+
+                return { projects, activeProjects, showModal, selectedStage, showDetail, closeModal };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
